@@ -11,8 +11,4 @@ services:
         value: silentiron2024
       - key: JWT_SECRET
         generateValue: true
-    disk:
-      name: sqlite-data
-      mountPath: /data
-      sizeGB: 1
     plan: free
