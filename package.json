@@ -1,0 +1,17 @@
+{
+  "name": "ironlog",
+  "version": "2.0.0",
+  "description": "IRONLOG — 多人健身记录与管理系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.10.0",
+    "cors": "^2.8.6",
+    "express": "^4.22.2",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IronLog — 我的健身记录</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen">
+    <div class="login-bg"></div>
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>IRON<span>LOG</span></h1>
+        <p>你的私人健身记录助手</p>
+      </div>
+
+      <div id="login-message" class="login-message" style="display:none;"></div>
+
+      <!-- Main login form -->
+      <div id="login-main" class="login-section">
+        <div class="form-group">
+          <label>用户名</label>
+          <input type="text" id="login-username" placeholder="输入用户名" autocomplete="username">
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>密码</label>
+          <input type="password" id="login-password" placeholder="输入登录密码">
+        </div>
+        <p id="login-error" style="font-size:0.75rem;color:var(--danger);margin-top:8px;display:none;"></p>
+        <button class="btn btn-primary btn-full" id="btn-login" style="margin-top:12px;">登 录</button>
+
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-full" id="btn-goto-register" style="flex:1;">创建账号</button>
+          <button class="btn btn-ghost btn-full" id="btn-goto-admin" style="flex:1;">管理员</button>
+        </div>
+
+        <!-- Remembered users on this device -->
+        <div id="remembered-users" style="margin-top:20px;display:none;">
+          <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:16px;margin-bottom:8px;">
+            <span style="font-size:0.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);">本设备曾登录</span>
+          </div>
+          <div id="remembered-list" class="user-list"></div>
+        </div>
+      </div>
+
+      <!-- Register -->
+      <div id="login-register" class="login-section hidden">
+        <h3>创建账号</h3>
+        <div class="form-group">
+          <label>用户名</label>
+          <input type="text" id="reg-username" placeholder="给自己取个名字">
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>设置密码</label>
+          <input type="password" id="reg-password" placeholder="至少2位">
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-register" style="margin-top:12px;">注册并登录</button>
+        <button class="btn btn-ghost btn-full" id="btn-reg-back" style="margin-top:8px;">返回登录</button>
+      </div>
+
+      <!-- Admin login -->
+      <div id="login-admin" class="login-section hidden">
+        <h3>管理员登录</h3>
+        <div class="form-group">
+          <label>管理密码</label>
+          <input type="password" id="admin-password" placeholder="请输入管理密码">
+        </div>
+        <p id="admin-msg" style="font-size:0.75rem;color:var(--danger);margin-top:8px;display:none;"></p>
+        <button class="btn btn-primary btn-full" id="btn-admin-login" style="margin-top:8px;">进入后台</button>
+        <button class="btn btn-ghost btn-full" id="btn-admin-back" style="margin-top:8px;">返回登录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP CONTAINER ==================== -->
+  <div id="app-container" style="display:none;">
+
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="offline-banner" style="display:none;">
+      <span>网络连接已断开 — 部分功能不可用</span>
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <!-- User area -->
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar"></div>
+        <div class="user-info">
+          <span class="user-name" id="sidebar-username"></span>
+          <span class="user-hint">点击切换</span>
+        </div>
+        <button class="btn-icon" id="btn-logout" title="退出登录">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+
+      <a href="#" class="logo" data-tab="dashboard">IRON<span>LOG</span></a>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>总览</span>
+        </button>
+        <button class="nav-item" data-tab="training">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6.5 8.5h2v7h-2zM11 7h2v10h-2zM15.5 6h2v12h-2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>训练记录</span>
+        </button>
+        <button class="nav-item" data-tab="diet">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>饮食记录</span>
+        </button>
+        <button class="nav-item" data-tab="tips">
+          <svg viewBox="0 0 24 24" width="18" height="18"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>训练技巧</span>
+        </button>
+        <button class="nav-item" data-tab="recipes">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>饮食推荐</span>
+        </button>
+        <button class="nav-item" data-tab="profile">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>个人数据</span>
+        </button>
+        <button class="nav-item" data-tab="admin" style="display:none;">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>管理后台</span>
+        </button>
+      </nav>
+      <button class="sidebar-toggle" aria-label="收起菜单">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 6L9 12l6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </aside>
+
+    <!-- Main -->
+    <main id="main">
+
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <header class="page-header">
+          <h1><span id="greeting-user"></span>，今天状态如何？</h1>
+          <span class="today-date"></span>
+        </header>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-workouts">0</span>
+            <span class="stat-label">本周训练</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-exercises">0</span>
+            <span class="stat-label">总动作次数</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-meals">0</span>
+            <span class="stat-label">今日餐食</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-streak">0</span>
+            <span class="stat-label">连续训练天数</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dash-panel">
+            <h3>最近训练</h3>
+            <div id="recent-workouts" class="recent-list">
+              <p class="empty-msg">暂无记录，开始你的第一次训练吧</p>
+            </div>
+          </div>
+          <div class="dash-panel">
+            <h3>最近饮食</h3>
+            <div id="recent-meals" class="recent-list">
+              <p class="empty-msg">暂无记录，记录你的第一餐吧</p>
+            </div>
+          </div>
+          <div class="dash-panel">
+            <h3>本周热量趋势</h3>
+            <div id="calorie-chart" class="mini-chart">
+              <p class="empty-msg">记录饮食后此处将显示趋势</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRAINING LOG -->
+      <section id="tab-training" class="tab-content">
+        <header class="page-header">
+          <h1>训练记录</h1>
+          <button class="btn btn-primary" id="btn-add-workout">+ 新增训练</button>
+        </header>
+
+        <div id="workout-form" class="log-form hidden">
+          <h3>记录训练</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>日期</label>
+              <input type="date" id="w-date">
+            </div>
+            <div class="form-group">
+              <label>训练部位</label>
+              <select id="w-muscle">
+                <option value="胸">胸</option>
+                <option value="背">背</option>
+                <option value="腿">腿</option>
+                <option value="肩">肩</option>
+                <option value="手臂">手臂</option>
+                <option value="核心">核心</option>
+                <option value="全身">全身</option>
+              </select>
+            </div>
+          </div>
+          <div id="exercises-container">
+            <div class="exercise-row">
+              <input type="text" placeholder="动作名称" class="ex-name">
+              <input type="number" placeholder="组数" class="ex-sets" min="1">
+              <input type="number" placeholder="次数" class="ex-reps" min="1">
+              <input type="number" placeholder="重量(kg)" class="ex-weight" min="0" step="0.5">
+              <button class="btn-icon remove-ex" title="删除">×</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" id="btn-add-exercise">+ 添加动作</button>
+            <button class="btn btn-ghost" id="btn-cancel-workout">取消</button>
+            <button class="btn btn-primary" id="btn-save-workout">保存训练</button>
+          </div>
+        </div>
+
+        <div class="log-filter">
+          <select id="filter-muscle">
+            <option value="all">全部部位</option>
+            <option value="胸">胸</option>
+            <option value="背">背</option>
+            <option value="腿">腿</option>
+            <option value="肩">肩</option>
+            <option value="手臂">手臂</option>
+            <option value="核心">核心</option>
+            <option value="全身">全身</option>
+          </select>
+        </div>
+        <div id="workout-list" class="log-list">
+          <p class="empty-msg">暂无训练记录</p>
+        </div>
+      </section>
+
+      <!-- DIET LOG -->
+      <section id="tab-diet" class="tab-content">
+        <header class="page-header">
+          <h1>饮食记录</h1>
+          <button class="btn btn-primary" id="btn-add-meal">+ 新增餐食</button>
+        </header>
+
+        <div id="meal-form" class="log-form hidden">
+          <h3>记录餐食</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>日期</label>
+              <input type="date" id="m-date">
+            </div>
+            <div class="form-group">
+              <label>餐次</label>
+              <select id="m-type">
+                <option value="早餐">早餐</option>
+                <option value="午餐">午餐</option>
+                <option value="晚餐">晚餐</option>
+                <option value="加餐">加餐</option>
+              </select>
+            </div>
+          </div>
+          <div id="foods-container">
+            <div class="food-row">
+              <input type="text" placeholder="搜索食物名称..." class="food-name" list="food-datalist" autocomplete="off">
+              <input type="number" placeholder="重量(g)" class="food-amount" min="1" value="100">
+              <button class="btn-icon remove-food" title="删除">×</button>
+              <div class="food-macros">
+                <span class="macro-item">热量 <strong class="calc-kcal">—</strong></span>
+                <span class="macro-item">蛋白 <strong class="calc-protein">—</strong></span>
+                <span class="macro-item">碳水 <strong class="calc-carbs">—</strong></span>
+                <span class="macro-item">脂肪 <strong class="calc-fat">—</strong></span>
+              </div>
+            </div>
+          </div>
+          <datalist id="food-datalist"></datalist>
+          <div class="form-actions">
+            <button class="btn btn-ghost" id="btn-add-food">+ 添加食物</button>
+            <button class="btn btn-ghost" id="btn-cancel-meal">取消</button>
+            <button class="btn btn-primary" id="btn-save-meal">保存餐食</button>
+          </div>
+        </div>
+
+        <div id="meal-list" class="log-list">
+          <p class="empty-msg">暂无饮食记录</p>
+        </div>
+      </section>
+
+      <!-- TRAINING TIPS -->
+      <section id="tab-tips" class="tab-content">
+        <header class="page-header">
+          <h1>训练技巧</h1>
+        </header>
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="tips-search" placeholder="搜索训练技巧... 如: 深蹲、卧推、减脂、肩部">
+        </div>
+        <div class="tips-filter">
+          <button class="tip-tag active" data-tip-cat="all">全部</button>
+          <button class="tip-tag" data-tip-cat="胸">胸部</button>
+          <button class="tip-tag" data-tip-cat="背">背部</button>
+          <button class="tip-tag" data-tip-cat="腿">腿部</button>
+          <button class="tip-tag" data-tip-cat="肩">肩部</button>
+          <button class="tip-tag" data-tip-cat="手臂">手臂</button>
+          <button class="tip-tag" data-tip-cat="核心">核心</button>
+          <button class="tip-tag" data-tip-cat="全身">全身/综合</button>
+        </div>
+        <div id="tips-grid" class="tips-grid"></div>
+      </section>
+
+      <!-- DIET RECIPES -->
+      <section id="tab-recipes" class="tab-content">
+        <header class="page-header">
+          <h1>饮食推荐</h1>
+        </header>
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="recipes-search" placeholder="搜索食谱... 如: 高蛋白、鸡胸肉、减脂、快手">
+        </div>
+        <div class="tips-filter">
+          <button class="tip-tag active" data-recipe-cat="all">全部</button>
+          <button class="tip-tag" data-recipe-cat="增肌">增肌餐</button>
+          <button class="tip-tag" data-recipe-cat="减脂">减脂餐</button>
+          <button class="tip-tag" data-recipe-cat="快手">快手备餐</button>
+          <button class="tip-tag" data-recipe-cat="补剂">补剂指南</button>
+        </div>
+        <div id="recipes-grid" class="tips-grid"></div>
+      </section>
+
+      <!-- PERSONAL PROFILE -->
+      <section id="tab-profile" class="tab-content">
+        <header class="page-header">
+          <h1>个人数据</h1>
+        </header>
+
+        <div class="profile-grid">
+          <div class="profile-card">
+            <h3>身体数据</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>性别</label>
+                <select id="p-gender">
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>年龄</label>
+                <input type="number" id="p-age" min="12" max="100" placeholder="岁">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>身高 (cm)</label>
+                <input type="number" id="p-height" min="100" max="250" placeholder="cm" step="0.1">
+              </div>
+              <div class="form-group">
+                <label>体重 (kg)</label>
+                <input type="number" id="p-weight" min="30" max="300" placeholder="kg" step="0.1">
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-save-profile">保存数据</button>
+
+            <div id="bmr-display" class="bmr-box">
+              <div class="bmr-header">基础代谢率 (BMR)</div>
+              <div class="bmr-value" id="bmr-value">—</div>
+              <div class="bmr-unit">kcal / 天</div>
+              <div class="bmr-formula">Mifflin-St Jeor 公式</div>
+            </div>
+
+            <div class="tdee-table">
+              <h4>每日总消耗 (TDEE) 估算</h4>
+              <div class="tdee-row"><span>久坐 (几乎不运动)</span><span id="tdee-sedentary">—</span></div>
+              <div class="tdee-row"><span>轻度活动 (1–3天/周)</span><span id="tdee-light">—</span></div>
+              <div class="tdee-row"><span>中度活动 (3–5天/周)</span><span id="tdee-moderate">—</span></div>
+              <div class="tdee-row"><span>高度活动 (6–7天/周)</span><span id="tdee-heavy">—</span></div>
+              <div class="tdee-row"><span>运动员 (每天2次)</span><span id="tdee-athlete">—</span></div>
+            </div>
+          </div>
+
+          <div class="profile-card">
+            <h3>个人纪录 (PR)</h3>
+            <div id="pr-form-container">
+              <div class="form-row pr-input-row">
+                <div class="form-group">
+                  <label>动作名称</label>
+                  <input type="text" id="pr-name" placeholder="如: 杠铃深蹲">
+                </div>
+                <div class="form-group">
+                  <label>最大重量 (kg)</label>
+                  <input type="number" id="pr-weight" min="0" step="0.5" placeholder="kg">
+                </div>
+              </div>
+              <div class="form-row pr-input-row">
+                <div class="form-group">
+                  <label>次数</label>
+                  <input type="number" id="pr-reps" min="1" value="1" placeholder="次">
+                </div>
+                <div class="form-group">
+                  <label>日期</label>
+                  <input type="date" id="pr-date">
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-add-pr">记录 PR</button>
+            </div>
+            <div id="pr-list" class="pr-list">
+              <p class="empty-msg">暂无 PR 记录</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section id="tab-admin" class="tab-content">
+        <header class="page-header">
+          <h1>管理后台</h1>
+          <button class="btn btn-ghost" id="btn-exit-admin">退出后台</button>
+        </header>
+
+        <div class="stats-row" id="admin-stats">
+          <div class="stat-card">
+            <span class="stat-value" id="admin-total-users">0</span>
+            <span class="stat-label">注册用户</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="admin-total-workouts">0</span>
+            <span class="stat-label">总训练次数</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="admin-total-meals">0</span>
+            <span class="stat-label">总餐食记录</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="admin-active-today">0</span>
+            <span class="stat-label">今日活跃用户</span>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>用户管理</h3>
+          <div id="admin-user-table" class="admin-table-wrap">
+            <p class="empty-msg">暂无注册用户</p>
+          </div>
+        </div>
+
+        <!-- Tips Management -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <h3>训练技巧管理</h3>
+            <button class="btn btn-primary btn-sm" id="btn-add-tip">+ 发布技巧</button>
+          </div>
+          <div id="admin-tip-form" class="admin-edit-form hidden">
+            <input type="hidden" id="tip-edit-id">
+            <div class="form-row">
+              <div class="form-group">
+                <label>分类</label>
+                <select id="tip-edit-cat">
+                  <option value="胸">胸部</option><option value="背">背部</option><option value="腿">腿部</option>
+                  <option value="肩">肩部</option><option value="手臂">手臂</option><option value="核心">核心</option>
+                  <option value="全身">全身/综合</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>难度</label>
+                <select id="tip-edit-level">
+                  <option value="基础">基础</option><option value="进阶">进阶</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="tip-edit-title" placeholder="技巧标题">
+            </div>
+            <div class="form-group">
+              <label>内容</label>
+              <textarea id="tip-edit-body" rows="3" placeholder="技巧详细内容..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>阅读时长</label>
+                <input type="text" id="tip-edit-time" placeholder="如: 3 min">
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top:8px;">
+              <button class="btn btn-ghost btn-sm" id="btn-cancel-tip-edit">取消</button>
+              <button class="btn btn-primary btn-sm" id="btn-save-tip">保存</button>
+            </div>
+          </div>
+          <div id="admin-tips-list" class="admin-table-wrap" style="margin-top:16px;">
+            <p class="empty-msg">暂无训练技巧</p>
+          </div>
+        </div>
+
+        <!-- Recipes Management -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <h3>饮食推荐管理</h3>
+            <button class="btn btn-primary btn-sm" id="btn-add-recipe">+ 发布食谱</button>
+          </div>
+          <div id="admin-recipe-form" class="admin-edit-form hidden">
+            <input type="hidden" id="recipe-edit-id">
+            <div class="form-row">
+              <div class="form-group">
+                <label>分类</label>
+                <select id="recipe-edit-cat">
+                  <option value="增肌">增肌餐</option><option value="减脂">减脂餐</option>
+                  <option value="快手">快手备餐</option><option value="补剂">补剂指南</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>热量</label>
+                <input type="text" id="recipe-edit-calories" placeholder="如: ~550 kcal">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="recipe-edit-title" placeholder="食谱标题">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>蛋白质</label>
+                <input type="text" id="recipe-edit-protein" placeholder="如: 48g">
+              </div>
+              <div class="form-group">
+                <label>碳水</label>
+                <input type="text" id="recipe-edit-carbs" placeholder="如: 55g">
+              </div>
+              <div class="form-group">
+                <label>脂肪</label>
+                <input type="text" id="recipe-edit-fat" placeholder="如: 12g">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>做法/描述</label>
+              <textarea id="recipe-edit-desc" rows="3" placeholder="做法和营养说明..."></textarea>
+            </div>
+            <div class="form-actions" style="margin-top:8px;">
+              <button class="btn btn-ghost btn-sm" id="btn-cancel-recipe-edit">取消</button>
+              <button class="btn btn-primary btn-sm" id="btn-save-recipe">保存</button>
+            </div>
+          </div>
+          <div id="admin-recipes-list" class="admin-table-wrap" style="margin-top:16px;">
+            <p class="empty-msg">暂无饮食推荐</p>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>修改管理密码</h3>
+          <div class="form-row" style="max-width:400px;">
+            <div class="form-group">
+              <input type="password" id="new-admin-pw" placeholder="输入新密码">
+            </div>
+            <button class="btn btn-primary" id="btn-change-admin-pw" style="align-self:flex-end;">更新密码</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile bottom nav -->
+    <nav id="mobile-nav">
+      <button class="mob-nav-item active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="mob-nav-item" data-tab="training">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6.5 8.5h2v7h-2zM11 7h2v10h-2zM15.5 6h2v12h-2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="mob-nav-item" data-tab="diet">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="mob-nav-item" data-tab="tips">
+        <svg viewBox="0 0 24 24" width="20" height="20"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="mob-nav-item" data-tab="recipes">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="mob-nav-item" data-tab="profile">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+  </div><!-- /app-container -->
+
+  <script src="app.js"></script>
+</body>
+</html>
